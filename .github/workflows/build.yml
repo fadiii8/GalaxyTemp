@@ -20,10 +20,12 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
 
       - name: Install SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -32,15 +34,29 @@ jobs:
 
       - name: Extract project
         run: |
-          unzip -o GalaxyTemp-2.0.0-GitHub-Repo.zip -d extracted
-          cp -a extracted/GalaxyTemp/. .
+          ZIP=$(ls *.zip | head -n 1)
+          echo "Using zip: $ZIP"
+          rm -rf extracted
+          unzip -q -o "$ZIP" -d extracted
+          if [ -d extracted/GalaxyTemp ]; then SRC=extracted/GalaxyTemp; else SRC=extracted; fi
+          rsync -a --exclude='.github' "$SRC"/ ./
+          ls
 
       - name: Build and test
-        run: gradle clean testDebugUnitTest lintDebug assembleDebug --no-daemon
+        run: gradle clean testDebugUnitTest lintDebug assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: GalaxyTemp-Debug-APK
           path: app/build/outputs/apk/debug/*.apk
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GalaxyTemp-Reports
+          path: |
+            app/build/reports/
+          if-no-files-found: ignore
           
