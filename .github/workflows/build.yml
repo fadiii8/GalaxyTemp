@@ -1,4 +1,3 @@
-
 name: Build GalaxyTemp APK
 
 on:
@@ -12,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build GalaxyTemp v1.0.1
     runs-on: ubuntu-latest
 
     steps:
@@ -30,20 +29,20 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Install Android SDK packages
+      - name: Install SDK packages
         run: |
           sdkmanager --install \
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-      - name: Setup Gradle 8.9
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Extract GalaxyTemp project
+      - name: Extract GalaxyTemp
         run: |
-          unzip -o GalaxyTemp-GitHub-Ready.zip -d extracted
+          unzip -o GalaxyTemp-v1.0.1-GitHub-Ready.zip -d extracted
           cp -a extracted/GalaxyTemp/. .
 
       - name: Build Debug APK
@@ -52,7 +51,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: GalaxyTemp-debug-apk
+          name: GalaxyTemp-v1.0.1-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
